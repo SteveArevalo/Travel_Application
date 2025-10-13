@@ -1,45 +1,57 @@
-const mongoose = require('mongoose');
-const Trip = require('../models/travlr');
-const Model = mongoose.model('trips');
+const Trip = require('../models/travlr'); // Your Mongoose model
 
-const tripsList = async(requestAnimationFrame, res) => {
-    const q = await Model
-        .find({})
-        .exec();
-        console.log(q);
-    
-    if(!q)
-    {
-        return res
-                .status(404)
-                .json(err);
-    } else {
-        return res
-            .status(200)
-            .json(q);
-    }
+// GET /api/trips - Get all trips
+const tripsList = async (req, res) => {
+  try {
+    const trips = await Trip.find().exec();
+    res.status(200).json(trips);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to fetch trips', error: err.message });
+  }
 };
 
+// GET /api/trips/:tripCode - Get trip by code
+const tripsFindByCode = async (req, res) => {
+  try {
+    const trip = await Trip.findOne({ code: req.params.tripCode }).exec();
+    if (!trip) return res.status(404).json({ message: 'Trip not found' });
+    res.status(200).json(trip);
+  } catch (err) {
+    res.status(500).json({ message: 'Error retrieving trip', error: err.message });
+  }
+};
 
-const tripsFindByCode = async(req, res) => {
-    const q = await Model
-        .find({'code' : req.params.tripCode})
-        .exec();
-        console.log(q);
-    
-    if(!q)
-    {
-        return res
-                .status(404)
-                .json(err);
-    } else {
-        return res
-            .status(200)
-            .json(q);
-    }
+// POST /api/trips - Add new trip
+const tripsAddTrip = async (req, res) => {
+  try {
+    const newTrip = new Trip(req.body);
+    const savedTrip = await newTrip.save();
+    res.status(201).json(savedTrip);
+  } catch (err) {
+    res.status(400).json({ message: 'Failed to add trip', error: err.message });
+  }
+};
+
+// PUT /api/trips/:tripCode - Update existing trip
+const tripsUpdateTrip = async (req, res) => {
+  try {
+    const updatedTrip = await Trip.findOneAndUpdate(
+      { code: req.params.tripCode },
+      req.body,
+      { new: true } // return updated doc
+    ).exec();
+
+    if (!updatedTrip) return res.status(404).json({ message: 'Trip not found' });
+
+    res.status(200).json(updatedTrip);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to update trip', error: err.message });
+  }
 };
 
 module.exports = {
-    tripsList,
-    tripsFindByCode
+  tripsList,
+  tripsFindByCode,
+  tripsAddTrip,
+  tripsUpdateTrip
 };
