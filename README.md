@@ -1,5 +1,5 @@
-# CS465-fullstack
-CS465-Full Stack Development with MEAN
+# Tracel Application
+Full Stack Development with MEAN
 # Full Stack Development Reflection
 
 ## Architecture
